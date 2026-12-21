@@ -13,6 +13,7 @@ separated) or a file given by LEAK_DENYLIST_FILE (default ~/.config/leak-denylis
 Output prints only file:line (or commit:line) and the kind of match, never the
 matched text, so denylist entries are never echoed.
 """
+
 import os
 import re
 import subprocess
@@ -36,7 +37,7 @@ ZERO = "0" * 40
 
 
 def git(*args, check=True):
-    p = subprocess.run(["git", *args], capture_output=True)
+    p = subprocess.run(["git", *args], capture_output=True, check=False)
     if check and p.returncode != 0:
         raise RuntimeError(p.stderr.decode("utf-8", "replace"))
     return p.stdout
@@ -45,7 +46,9 @@ def git(*args, check=True):
 def load_denylist():
     entries = []
     env = os.environ.get("LEAK_DENYLIST", "")
-    path = os.environ.get("LEAK_DENYLIST_FILE") or os.path.expanduser("~/.config/leak-denylist.txt")
+    path = os.environ.get("LEAK_DENYLIST_FILE") or os.path.expanduser(
+        "~/.config/leak-denylist.txt"
+    )
     text = env
     if os.path.isfile(path):
         with open(path, encoding="utf-8", errors="replace") as fh:
@@ -83,16 +86,18 @@ def decode(b):
 
 
 def scan_diff(base, head, findings):
-    raw = git("diff", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR", base, head)
+    raw = git(
+        "diff", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR", base, head
+    )
     text = raw.decode("utf-8", "replace")
-    path, lineno, is_new = None, 0, False
+    path, lineno = None, 0
     for line in text.split("\n"):
         if line.startswith("diff --git "):
-            path, is_new = None, False
+            path = None
             continue
         if line.startswith("+++ "):
             p = line[4:]
-            path = None if p == "/dev/null" else (p[2:] if p.startswith("b/") else p)
+            path = None if p == "/dev/null" else p.removeprefix("b/")
             if path and path.startswith('"'):
                 path = path.strip('"')
             continue
@@ -119,11 +124,19 @@ def scan_commits(base, head, findings):
 
 
 def have(rev):
-    return subprocess.run(["git", "cat-file", "-e", rev + "^{commit}"], capture_output=True).returncode == 0
+    return (
+        subprocess.run(
+            ["git", "cat-file", "-e", rev + "^{commit}"],
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
 
 
 def ci_range():
     import json
+
     ev_name = os.environ.get("GITHUB_EVENT_NAME", "")
     ev_path = os.environ.get("GITHUB_EVENT_PATH", "")
     ev = {}
@@ -154,7 +167,11 @@ def ci_range():
                     return (head + "~1" if have(head + "~1") else None, head)
                 break
         if base is None:
-            base = head + "~1" if have(head + "~1") else git("hash-object", "-t", "tree", "/dev/null").decode().strip()
+            base = (
+                head + "~1"
+                if have(head + "~1")
+                else git("hash-object", "-t", "tree", "/dev/null").decode().strip()
+            )
     return base, head
 
 
@@ -165,13 +182,22 @@ def main(argv):
             f_norm = f.replace(os.sep, "/")
             if f_norm in EXEMPT or not os.path.isfile(f):
                 continue
-            staged = subprocess.run(["git", "show", ":" + f_norm], capture_output=True)
-            data = staged.stdout if staged.returncode == 0 else open(f, "rb").read()
+            staged = subprocess.run(
+                ["git", "show", ":" + f_norm], capture_output=True, check=False
+            )
+            if staged.returncode == 0:
+                data = staged.stdout
+            else:
+                with open(f, "rb") as fh:
+                    data = fh.read()
             txt = decode(data)
             if txt is None:
                 continue
             scan_lines(f_norm, list(enumerate(txt.splitlines(), 1)), findings)
-        a, b = os.environ.get("PRE_COMMIT_FROM_REF"), os.environ.get("PRE_COMMIT_TO_REF")
+        a, b = (
+            os.environ.get("PRE_COMMIT_FROM_REF"),
+            os.environ.get("PRE_COMMIT_TO_REF"),
+        )
         if a and b and b != ZERO:
             scan_commits(None if a == ZERO or not have(a) else a, b, findings)
     else:
@@ -186,7 +212,9 @@ def main(argv):
         print("path-hygiene: potential internal machine name / local path found:")
         for f in findings:
             print("  " + f)
-        print("Remove the machine-specific text (use env vars, relative paths or placeholders) and rebuild the commit if it is already committed.")
+        print(
+            "Remove the machine-specific text (use env vars, relative paths or placeholders) and rebuild the commit if it is already committed."
+        )
         return 1
     print("path-hygiene: clean" + ("" if DENY else " (no private denylist configured)"))
     return 0
