@@ -1,0 +1,5 @@
+# Local configs & secrets
+.env
+.env.local
+config.local.*
+*.local.*

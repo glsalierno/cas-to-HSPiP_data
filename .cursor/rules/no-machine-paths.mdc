@@ -1,0 +1,16 @@
+---
+description: Keep internal machine names and local paths out of committed content.
+alwaysApply: true
+---
+
+# No machine names or local paths in the repository
+
+No host names, user names, home/drive/cloud-sync paths, mount points, machine IDs or internal run-folder names may appear in any committed file, log, fixture, notebook output, commit message, branch name or PR text.
+
+- Get paths from environment variables, CLI arguments, or a gitignored local config (`.env`, `config.local.*`); commit only `*.example` files with placeholders such as `/path/to/data`.
+- Prefer repository-relative paths in code, docs, notebooks, tests and READMEs.
+- Describe hardware generically ("the compute host"), never by host name.
+- Sanitize raw logs, fixtures and notebook outputs before saving them (host -> `compute-host`, user -> `user`, absolute paths -> relative or `/scratch/...`).
+- Commit messages and PR descriptions say what changed, not where it ran.
+- Before pushing, run `python3 .github/scripts/check_path_hygiene.py --hook <files>` or the pre-commit hooks, and check the optional private denylist outside the repo (`~/.config/leak-denylist.txt`). Never write denylist entries into the repository.
+- If a leak is already committed, rebuild the branch as fresh clean commits rather than adding a fixing commit on top.
