@@ -10,7 +10,7 @@ Landing page: [cas-to-HSPiP_data site](https://glsalierno.github.io/cas-to-HSPiP
 ## About the Repository
 - **Purpose**: Automate the conversion of CAS numbers to chemical identifiers (via PubChem API) and calculate HSP values (via HSPiP CLI).
 - **Key Features**: Batch processing, retries for failed queries, validation with RDKit, and MATLAB-Python bridging.
-- **DOI**: [10.5281/zenodo.18475390](https://doi.org/10.5281/zenodo.18475390)
+- **DOI**: [10.5281/zenodo.18475398](https://doi.org/10.5281/zenodo.18475398)
 - **Author**: glsalierno (GitHub: [glsalierno](https://github.com/glsalierno))
 - **Date**: September 2025
 - **License**: MIT (see [LICENSE](LICENSE))
