@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAS to HSPiP Data — CAS numbers to PubChem identifiers and Hansen solubility parameters</title>
+  <meta name="description" content="Scripts to retrieve SMILES, InChI, IUPAC names, and properties from PubChem via CAS numbers, then compute Hansen solubility parameters with HSPiP.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#main">CAS to HSPiP Data</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#download">Download</a></li>
+          <li><a href="#workflow">How it works</a></li>
+          <li><a href="#docs">Documentation</a></li>
+          <li><a href="#cite">Citation</a></li>
+          <li><a href="https://github.com/glsalierno/cas-to-HSPiP_data">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap intro-grid solo">
+        <div>
+          <p class="release-line"><a class="version" href="https://github.com/glsalierno/cas-to-HSPiP_data/releases/tag/HSPiP">v1.0.0</a></p>
+          <h1 id="title">CAS to HSPiP Data</h1>
+          <p class="summary">Retrieve SMILES, InChI, IUPAC names, and properties from <strong>PubChem</strong> via CAS numbers, then compute <strong>Hansen solubility parameters</strong> with HSPiP.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#download">Get the code</a>
+            <a class="btn" href="https://github.com/glsalierno/cas-to-HSPiP_data#readme">Read the docs</a>
+            <a class="btn" href="https://github.com/glsalierno/cas-to-HSPiP_data">View source</a>
+          </div>
+          <p class="intro-meta">Python 3.10 or later · MATLAB optional · HSPiP CLI license required for HSP · MIT-licensed software</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Latest release · February 3, 2026</p>
+          <h2 id="download-title">Get CAS to HSPiP Data v1.0.0</h2>
+          <p>The release has no separate download files, so the source archives are the release downloads.</p>
+        </div>
+        <div class="cards">
+          <article class="cardlet featured">
+            <p class="tag">Recommended</p>
+            <h3>Source .zip</h3>
+            <p>GitHub source archive for the HSPiP tag.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/cas-to-HSPiP_data/archive/refs/tags/HSPiP.zip">Download source .zip →</a></p>
+          </article>
+          <article class="cardlet">
+            <p class="tag">Source release</p>
+            <h3>Source .tar.gz</h3>
+            <p>The same HSPiP source as a gzip-compressed archive.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/cas-to-HSPiP_data/archive/refs/tags/HSPiP.tar.gz">Download source .tar.gz →</a></p>
+          </article>
+          <article class="cardlet">
+            <p class="tag">Repository</p>
+            <h3>Clone with git</h3>
+            <p>Clone the repository to follow the default branch.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/cas-to-HSPiP_data">Open the repository →</a></p>
+          </article>
+        </div>
+        <p class="note"><a href="https://github.com/glsalierno/cas-to-HSPiP_data/releases/tag/HSPiP">HSPiP release notes</a> · <a href="https://github.com/glsalierno/cas-to-HSPiP_data/releases">All releases</a></p>
+
+        <div class="install" id="install">
+          <h3>Install and run</h3>
+          <p>For PubChem retrieval, install Python 3.10+ and the requirements. HSPiP must be licensed for CLI use. MATLAB is only needed for the legacy MATLAB workflow.</p>
+          <div class="commands">
+            <div class="terminal">
+              <h4>Python requirements</h4>
+              <pre tabindex="0" role="region" aria-label="Python requirements commands"><code>python -m pip install -r requirements.txt</code></pre>
+            </div>
+            <div class="terminal">
+              <h4>Python HSPiP run</h4>
+              <pre tabindex="0" role="region" aria-label="Python HSPiP run commands"><code>python HSPiP_CLI_v7.py smiles_input.csv</code></pre>
+            </div>
+          </div>
+          <p class="note">Set <code>HSPIP_PATH</code> to the HSPiP installation before the Python HSPiP run. The README describes the Windows setup.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-tint" id="workflow" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">How it works</p>
+          <h2 id="workflow-title">From CAS numbers to Hansen solubility parameters</h2>
+          <p>The scripts convert CAS numbers to chemical identifiers through PubChem, then calculate HSP values through the HSPiP CLI.</p>
+        </div>
+        <ol class="steps steps-4">
+          <li><h3>Start from CAS numbers</h3><p>Prepare a CAS list, or a SMILES file if the identifiers are already known.</p></li>
+          <li><h3>Look up PubChem</h3><p><code>get_smiles_InChI_IUPAC_props.py</code> fetches SMILES, InChI, IUPAC names, and properties.</p></li>
+          <li><h3>Compute HSP</h3><p><code>HSPiP_CLI_v7.py</code> batch-processes SMILES with the HSPiP CLI, with retries and RDKit validation.</p></li>
+          <li><h3>Collect results</h3><p>Results are saved as CSV or Excel files with SMILES, properties, and HSP values.</p></li>
+        </ol>
+        <figure class="diagram">
+          <svg class="wide" viewBox="0 0 1080 130" role="img" aria-labelledby="dg-w-t dg-w-d">
+<title id="dg-w-t">Workflow</title>
+<desc id="dg-w-d">CAS list then PubChem then HSPiP CLI then CSV or Excel</desc>
+<defs><marker id="arr-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="129.8" y="58">CAS list</text>
+<text class="dg-sub" x="129.8" y="84">Input</text>
+<path class="dg-line" d="M249.5 65 H279.5" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="283.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="403.2" y="58">PubChem</text>
+<text class="dg-sub" x="403.2" y="84">SMILES and identifiers</text>
+<path class="dg-line" d="M523.0 65 H553.0" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="557.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="676.8" y="58">HSPiP CLI</text>
+<text class="dg-sub" x="676.8" y="84">HSP values</text>
+<path class="dg-line" d="M796.5 65 H826.5" marker-end="url(#arr-w)"/>
+<rect class="dg-main" x="830.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="950.2" y="58">CSV or Excel</text>
+<text class="dg-sub" x="950.2" y="84">Results</text>
+</svg>
+<svg class="narrow" viewBox="0 0 320 430" role="img" aria-labelledby="dg-n-t dg-n-d">
+<title id="dg-n-t">Workflow</title>
+<desc id="dg-n-d">CAS list then PubChem then HSPiP CLI then CSV or Excel</desc>
+<defs><marker id="arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10" y="10" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="39">CAS list</text>
+<text class="dg-sub" x="160" y="63">Input</text>
+<path class="dg-line" d="M160 80 V111" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="115" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="144">PubChem</text>
+<text class="dg-sub" x="160" y="168">SMILES and identifiers</text>
+<path class="dg-line" d="M160 185 V216" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="220" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="249">HSPiP CLI</text>
+<text class="dg-sub" x="160" y="273">HSP values</text>
+<path class="dg-line" d="M160 290 V321" marker-end="url(#arr-n)"/>
+<rect class="dg-main" x="10" y="325" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="354">CSV or Excel</text>
+<text class="dg-sub" x="160" y="378">Results</text>
+</svg>
+          <figcaption>Workflow as described in the README.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Guides and reference</p>
+          <h2 id="docs-title">Documentation</h2>
+          <p>Repository notes and offline tests.</p>
+        </div>
+        <ul class="doc-list">
+          <li><a href="https://github.com/glsalierno/cas-to-HSPiP_data#readme"><div><strong>README</strong><span>Installation, quick start, usage notes, and troubleshooting.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/cas-to-HSPiP_data/blob/main/SECURITY.md"><div><strong>Security policy</strong><span>How to report a vulnerability.</span></div></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="cite" aria-labelledby="cite-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Cite this software</p>
+          <h2 id="cite-title">Citation</h2>
+        </div>
+        <div class="citation">
+          <ul class="citation-links">
+            <li><span>Concept DOI (all versions)</span><a href="https://doi.org/10.5281/zenodo.18475398">10.5281/zenodo.18475398</a></li>
+            <li><span>Version DOI (v1.0.0)</span><a href="https://doi.org/10.5281/zenodo.18475399">10.5281/zenodo.18475399</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="wrap bottom-inner">
+      <div>
+        <p class="bottom-title">CAS to HSPiP Data v1.0.0</p>
+        <p>Software released under the <a href="https://github.com/glsalierno/cas-to-HSPiP_data/blob/main/LICENSE">MIT License</a>.</p>
+      </div>
+      <nav class="bottom-links" aria-label="Contact and project links">
+        <a href="https://github.com/glsalierno/cas-to-HSPiP_data/issues">Contact via GitHub comment</a>
+        <a href="https://orcid.org/0000-0002-2903-0575">ORCID</a>
+        <a href="https://github.com/glsalierno/cas-to-HSPiP_data/issues/new">Open a new issue</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
