@@ -19,3 +19,4 @@
 *.csv -text
 *.tsv -text
 *.jdx -text
+*.woff2 binary
