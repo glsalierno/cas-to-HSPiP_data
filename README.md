@@ -5,6 +5,8 @@
 
 This repository provides scripts to retrieve SMILES, InChI, IUPAC names, and other chemical properties from PubChem using CAS numbers, then compute Hansen Solubility Parameters (HSP) using the HSPiP software. It supports integration between MATLAB and Python for efficient chemical data processing.
 
+Landing page: [cas-to-HSPiP_data site](https://glsalierno.github.io/cas-to-HSPiP_data/) (published from `site/` once GitHub Pages is enabled).
+
 ## About the Repository
 - **Purpose**: Automate the conversion of CAS numbers to chemical identifiers (via PubChem API) and calculate HSP values (via HSPiP CLI).
 - **Key Features**: Batch processing, retries for failed queries, validation with RDKit, and MATLAB-Python bridging.
