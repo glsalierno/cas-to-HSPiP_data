@@ -1,0 +1,40 @@
+name: site-smoke
+
+# Browser smoke test for the GitHub Pages site: builds the site, serves it
+# locally, and checks it in headless Chromium (Playwright).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the Pages site
+        run: python3 site/build_site.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Playwright (pinned) and pytest
+        run: python -m pip install playwright==1.66.1 pytest-playwright==0.10.0 pytest==9.2.0
+      - name: Cache the Chromium browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-1.66.1-chromium-${{ runner.os }}
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run the site smoke tests
+        env:
+          SITE_DIR: _site
+        run: python -m pytest browser_smoke/site_smoke.py -v -rxXs --browser chromium
