@@ -11,3 +11,13 @@ repos:
         entry: python3 .github/scripts/check_path_hygiene.py --hook
         language: system
         stages: [pre-commit, pre-push]
+
+  - repo: local
+    hooks:
+      - id: vulture
+        name: vulture (dead code, min confidence 80)
+        entry: vulture
+        language: python
+        additional_dependencies: [vulture==2.18]
+        args: [".", "--min-confidence", "80", "--exclude", ".venv,venv,build,dist"]
+        pass_filenames: false
